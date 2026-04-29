@@ -11,13 +11,6 @@
       <h1 class="page-title">Add expense</h1>
     </section>
 
-    <section class="drive-strip panel">
-      <span [class.is-connected]="driveConnected">
-        <ion-icon [name]="driveConnected ? 'cloud-done-outline' : 'cloud-offline-outline'"></ion-icon>
-        {{ driveConnected ? 'Shared Drive linked' : 'Shared Drive unavailable' }}
-      </span>
-    </section>
-
     <form #expenseForm="ngForm" class="panel record-form" (ngSubmit)="submitExpense(expenseForm.valid)">
       <div class="field-stack">
         <ion-input

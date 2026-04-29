@@ -1,0 +1,118 @@
+<ion-header>
+  <ion-toolbar class="app-toolbar">
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <div class="page-shell profile-shell">
+    <section class="panel profile-hero">
+      <div class="profile-avatar" aria-hidden="true">
+        <span>{{ avatarInitials }}</span>
+      </div>
+
+      <div class="profile-copy">
+        <p class="eyebrow">Account</p>
+        <h1>{{ userName }}</h1>
+        <p>{{ userEmail }}</p>
+      </div>
+
+      <ion-spinner *ngIf="isLoading" name="crescent" class="profile-spinner"></ion-spinner>
+    </section>
+
+    <section class="summary-grid" aria-label="Profile totals">
+      <div class="summary-item panel">
+        <span>Total</span>
+        <strong>{{ totalRecords }}</strong>
+      </div>
+      <div class="summary-item panel">
+        <span>Expenses</span>
+        <strong>{{ expenseCount }}</strong>
+      </div>
+      <div class="summary-item panel">
+        <span>Purchases</span>
+        <strong>{{ purchaseCount }}</strong>
+      </div>
+    </section>
+
+    <section class="panel profile-details">
+      <div class="detail-row">
+        <span>Username</span>
+        <strong>{{ userName }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Email</span>
+        <strong>{{ userEmail }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Last sync</span>
+        <strong>{{ lastSync }}</strong>
+      </div>
+    </section>
+
+    <section class="panel history-panel profile-history-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">History</p>
+          <h2>Showing 5 records per page</h2>
+        </div>
+        <span class="profile-history-meta">Page {{ historyPage }} / {{ totalHistoryPages }}</span>
+      </div>
+
+      <ion-segment class="history-filter" [value]="historyFilter" (ionChange)="setHistoryFilter($any($event).detail.value)">
+        <ion-segment-button value="all">
+          <ion-label>All</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="expense">
+          <ion-label>Expense</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="purchase">
+          <ion-label>Purchase</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <div *ngIf="visibleHistoryItems.length; else emptyHistory" class="history-list">
+        <button
+          type="button"
+          class="history-row"
+          *ngFor="let item of visibleHistoryItems"
+          (click)="openHistoryItem(item)"
+        >
+          <span class="history-icon" [class.history-icon--purchase]="item.type === 'purchase'">
+            <ion-icon [name]="item.type === 'expense' ? 'receipt-outline' : 'cart-outline'"></ion-icon>
+          </span>
+          <span class="history-copy">
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.subtitle }}</small>
+          </span>
+          <span class="history-date">{{ item.date | date: 'MMM d' }}</span>
+        </button>
+      </div>
+
+      <ion-segment
+        *ngIf="totalHistoryPages > 1"
+        class="history-pages"
+        scrollable="true"
+        [value]="historyPageValue"
+        (ionChange)="setHistoryPage($any($event).detail.value)"
+      >
+        <ion-segment-button *ngFor="let page of historyPageTabs" [value]="page">
+          <ion-label>Page {{ page }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <ng-template #emptyHistory>
+        <div class="empty-state">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <strong>No history yet</strong>
+          <p>Your latest expenses and purchases will appear here.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <ion-button class="primary-action profile-logout" expand="block" type="button" (click)="logout()">
+      <ion-icon slot="start" name="exit-outline"></ion-icon>
+      Logout
+    </ion-button>
+  </div>
+</ion-content>

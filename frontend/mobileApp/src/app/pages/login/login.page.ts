@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { AlertController, LoadingController, ToastController } from '@ionic/angular';
+import { LoadingController, ToastController } from '@ionic/angular';
 import {
   IonButton,
   IonContent,
@@ -44,12 +44,10 @@ export class LoginPage implements OnInit {
   private readonly session = inject(AuthSessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly alertController = inject(AlertController);
   private readonly loadingController = inject(LoadingController);
   private readonly toastController = inject(ToastController);
 
   isSubmitting = false;
-  currentServerUrl = '';
 
   authData = {
     email: '',
@@ -61,8 +59,6 @@ export class LoginPage implements OnInit {
       void this.router.navigate(['/tabs/home'], { replaceUrl: true });
       return;
     }
-
-    this.syncCurrentServerUrl();
 
     this.route.queryParamMap.subscribe(params => {
       const token = params.get('token');
@@ -121,50 +117,6 @@ export class LoginPage implements OnInit {
     await this.session.startGoogleAuth('signin');
   }
 
-  async manageServer(): Promise<void> {
-    const alert = await this.alertController.create({
-      header: 'API server',
-      message: 'Use your laptop Wi-Fi IP with port 5000 when testing on a phone.',
-      inputs: [
-        {
-          name: 'serverUrl',
-          type: 'url',
-          value: this.currentServerUrl,
-          placeholder: 'http://192.168.1.20:5000/api'
-        }
-      ],
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel'
-        },
-        {
-          text: 'Default',
-          handler: () => {
-            this.currentServerUrl = this.api.clearBaseUrl();
-            void this.presentToast('Server reset to the default app address.', 'medium');
-          }
-        },
-        {
-          text: 'Save',
-          handler: data => {
-            try {
-              this.currentServerUrl = this.api.setBaseUrl(String(data?.serverUrl ?? ''));
-            } catch {
-              void this.presentToast('Enter a valid server URL first.', 'warning');
-              return false;
-            }
-
-            void this.presentToast('Server saved. The app will use this address for sign-in and sync.', 'success');
-            return true;
-          }
-        }
-      ]
-    });
-
-    await alert.present();
-  }
-
   private consumeGoogleSession(
     token: string | null,
     user: string | null,
@@ -194,9 +146,5 @@ export class LoginPage implements OnInit {
     });
 
     await toast.present();
-  }
-
-  private syncCurrentServerUrl(): void {
-    this.currentServerUrl = this.api.getBaseUrl();
   }
 }

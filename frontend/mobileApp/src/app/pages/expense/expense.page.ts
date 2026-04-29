@@ -11,7 +11,7 @@ import {
   Photo
 } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
-import { AlertController, LoadingController, ToastController } from '@ionic/angular';
+import { LoadingController, ToastController } from '@ionic/angular';
 import {
   IonButton,
   IonButtons,
@@ -68,7 +68,6 @@ export class ExpensePage implements OnDestroy {
   private readonly api = inject(ApiService);
   private readonly session = inject(AuthSessionService);
   private readonly router = inject(Router);
-  private readonly alertController = inject(AlertController);
   private readonly loadingController = inject(LoadingController);
   private readonly toastController = inject(ToastController);
 
@@ -84,7 +83,6 @@ export class ExpensePage implements OnDestroy {
   isSubmitting = false;
   isLoadingRecords = false;
   readonly isNativePlatform = Capacitor.isNativePlatform();
-  driveConnected = false;
   deletingId = '';
   isDatePickerOpen = false;
   isWebCameraOpen = false;
@@ -116,7 +114,6 @@ export class ExpensePage implements OnDestroy {
   }
 
   ionViewWillEnter(): void {
-    this.refreshAccount();
     this.loadRecords();
   }
 
@@ -384,25 +381,6 @@ export class ExpensePage implements OnDestroy {
     await this.presentToast('Please sign in first.', 'warning');
     await this.router.navigate(['/login']);
     return null;
-  }
-
-  private refreshAccount(): void {
-    const token = this.session.getToken();
-    this.driveConnected = this.session.hasGoogleDrive();
-
-    if (!token) {
-      return;
-    }
-
-    this.api.getProfile(token).subscribe({
-      next: response => {
-        this.session.updateUser(response.user);
-        this.driveConnected = Boolean(response.user.googleDriveConnected);
-      },
-      error: () => {
-        this.driveConnected = this.session.hasGoogleDrive();
-      }
-    });
   }
 
   private today(): string {

@@ -33,6 +33,11 @@ export const routes: Routes = [
         path: 'purchase',
         loadComponent: () =>
           import('./pages/purchase/purchase.page').then(m => m.PurchasePage)
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./pages/profile/profile.page').then(m => m.ProfilePage)
       }
     ]
   },
@@ -55,6 +60,11 @@ export const routes: Routes = [
   {
     path: 'purchase',
     redirectTo: '/tabs/purchase',
+    pathMatch: 'full'
+  },
+  {
+    path: 'profile',
+    redirectTo: '/tabs/profile',
     pathMatch: 'full'
   },
   {

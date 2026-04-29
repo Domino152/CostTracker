@@ -11,13 +11,6 @@
       <h1 class="page-title">Add purchase</h1>
     </section>
 
-    <section class="drive-strip panel">
-      <span [class.is-connected]="driveConnected">
-        <ion-icon [name]="driveConnected ? 'cloud-done-outline' : 'cloud-offline-outline'"></ion-icon>
-        {{ driveConnected ? 'Shared Drive linked' : 'Shared Drive unavailable' }}
-      </span>
-    </section>
-
     <form #purchaseForm="ngForm" class="panel record-form" (ngSubmit)="submitPurchase(purchaseForm.valid)">
       <div class="field-stack">
         <ion-input

@@ -56,7 +56,6 @@ export interface UploadResponse {
 })
 export class ApiService {
   private readonly http = inject(HttpClient);
-  private readonly storageKey = 'api_base_url';
 
   signup(data: AuthPayload): Observable<AuthResponse> {
     return this.post<AuthResponse>('/auth/signup', data);
@@ -127,24 +126,6 @@ export class ApiService {
   }
 
   getDefaultBaseUrl(): string {
-    return this.resolveDefaultBaseUrl();
-  }
-
-  setBaseUrl(value: string): string {
-    const normalized = this.normalizeBaseUrl(value);
-
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(this.storageKey, normalized);
-    }
-
-    return normalized;
-  }
-
-  clearBaseUrl(): string {
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(this.storageKey);
-    }
-
     return this.resolveDefaultBaseUrl();
   }
 
@@ -338,7 +319,7 @@ export class ApiService {
   }
 
   private resolveBaseUrl(): string {
-    return this.resolveStoredOverride() || this.resolveDefaultBaseUrl();
+    return this.resolveDefaultBaseUrl();
   }
 
   private resolveDefaultBaseUrl(): string {
@@ -346,41 +327,6 @@ export class ApiService {
       return environment.androidApiUrl;
     }
 
-    if (typeof window !== 'undefined') {
-      const host = window.location.hostname;
-
-      if (host) {
-        const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
-        return `${protocol}//${host}:5000/api`;
-      }
-    }
-
     return environment.apiUrl;
-  }
-
-  private resolveStoredOverride(): string | null {
-    return typeof window !== 'undefined'
-      ? window.localStorage.getItem(this.storageKey)
-      : null;
-  }
-
-  private normalizeBaseUrl(value: string): string {
-    let normalized = value.trim();
-
-    if (!normalized) {
-      throw new Error('Server URL is required.');
-    }
-
-    if (!/^https?:\/\//i.test(normalized)) {
-      normalized = `http://${normalized}`;
-    }
-
-    normalized = normalized.replace(/\/+$/, '');
-
-    if (!/\/api$/i.test(normalized)) {
-      normalized = `${normalized}/api`;
-    }
-
-    return normalized;
   }
 }

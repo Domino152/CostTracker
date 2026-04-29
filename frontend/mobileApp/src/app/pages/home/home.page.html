@@ -1,11 +1,6 @@
 <ion-header>
   <ion-toolbar class="app-toolbar">
     <ion-title>CostTrack</ion-title>
-    <ion-buttons slot="end">
-      <ion-button class="toolbar-action" (click)="handleSessionAction()" aria-label="Sign out">
-        <ion-icon slot="icon-only" name="exit-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -13,18 +8,16 @@
   <div class="page-shell home-shell">
     <section class="hero-panel">
       <div class="hero-copy">
-        <span class="status-pill" [class.status-pill--connected]="driveConnected" [class.status-pill--warning]="isLoggedIn && !driveConnected">
-          <ion-icon [name]="driveConnected ? 'cloud-done-outline' : 'cloud-offline-outline'"></ion-icon>
-          {{ driveConnected ? 'Drive connected' : isLoggedIn ? 'Drive needed' : 'Guest mode' }}
-        </span>
+        <p class="eyebrow">Dashboard</p>
         <h1>{{ isLoggedIn ? 'Hi, ' + userName : 'Expense Manager' }}</h1>
-        <p>{{ isLoggedIn ? userEmail : 'Sign in to sync receipts and records.' }}</p>
+        <p>{{ isLoggedIn ? userEmail : 'Sign in to sync your records and uploads.' }}</p>
       </div>
       <div class="hero-actions">
         <button type="button" class="sync-button" (click)="refreshSummary()" aria-label="Refresh summary">
           <ion-icon name="refresh-outline"></ion-icon>
         </button>
         <ion-spinner *ngIf="isLoadingSummary" name="crescent" class="hero-spinner"></ion-spinner>
+        <span class="sync-time">{{ lastSync }}</span>
       </div>
     </section>
 
@@ -40,14 +33,6 @@
       <div class="summary-item panel">
         <span>Purchases</span>
         <strong>{{ purchaseCount }}</strong>
-      </div>
-    </section>
-
-    <section class="account-panel panel">
-      <div>
-        <p class="eyebrow">Storage</p>
-        <strong>{{ driveConnected ? 'Shared Drive linked' : 'Shared Drive unavailable' }}</strong>
-        <span>{{ driveConnected ? 'Receipts upload to the shared Google Drive account.' : 'Receipts will stay on local storage until the shared Drive account is configured.' }}</span>
       </div>
     </section>
 
@@ -73,42 +58,6 @@
         </span>
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </button>
-    </section>
-
-    <section class="panel history-panel">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">History</p>
-          <h2>Recent activity</h2>
-        </div>
-        <span class="sync-time">{{ lastSync }}</span>
-      </div>
-
-      <div *ngIf="historyItems.length; else emptyHistory" class="history-list">
-        <button
-          type="button"
-          class="history-row"
-          *ngFor="let item of historyItems; trackBy: trackByHistoryId"
-          (click)="openHistoryItem(item)"
-        >
-          <span class="history-icon" [class.history-icon--expense]="item.type === 'expense'" [class.history-icon--purchase]="item.type === 'purchase'">
-            <ion-icon [name]="item.type === 'expense' ? 'receipt-outline' : 'cart-outline'"></ion-icon>
-          </span>
-          <span class="history-copy">
-            <strong>{{ item.title }}</strong>
-            <small>{{ item.subtitle }}</small>
-          </span>
-          <span class="history-date">{{ item.date | date: 'MMM d' }}</span>
-        </button>
-      </div>
-
-      <ng-template #emptyHistory>
-        <div class="empty-state">
-          <ion-icon name="document-text-outline"></ion-icon>
-          <strong>No recent history yet</strong>
-          <p>As soon as you save an expense or purchase, it shows up here.</p>
-        </div>
-      </ng-template>
     </section>
   </div>
 </ion-content>

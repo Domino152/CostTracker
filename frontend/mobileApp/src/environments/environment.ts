@@ -4,8 +4,8 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5000/api',
-  androidApiUrl: 'https://buffer-diaphragm-stem.ngrok-free.dev/api',
+  apiUrl: 'https://drainable-endpoint-distress.ngrok-free.dev/api',
+  androidApiUrl: 'https://drainable-endpoint-distress.ngrok-free.dev/api',
   mobileRedirectUrl: 'expensemanager://oauth'
 };
 
